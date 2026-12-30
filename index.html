@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Intervalos kettlebell</title>
+<meta name="theme-color" content="#DDE2E6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Intervalos">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23FFC800'/%3E%3Cg transform='translate(3 3) scale(.75)'%3E%3Cpath d='M8 10 7 4.8C6.7 3 7.8 2 9.4 2h5.2c1.6 0 2.7 1 2.4 2.8L16 10' fill='none' stroke='%2314171A' stroke-width='2.6'/%3E%3Cpath d='M12 8c4.6 0 7.5 3.2 7.5 7.2 0 2.9-1.3 5.3-3 6.8h-9c-1.7-1.5-3-3.9-3-6.8C4.5 11.2 7.4 8 12 8z' fill='%2314171A'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#14171A; --mute:#4C555D; --bg:#DDE2E6; --panel:#fff; --line:#B9C1C8;
+  --work:#FFC800; --work-low:#D9A400;
+  --rest:#0B5BD6; --rest-low:#073E96;
+  --round:#0A7A3F; --round-low:#06532A;
+  --prep:#434B54; --prep-low:#262B31;
+  --cond:"Avenir Next Condensed","Roboto Condensed","Bahnschrift","Arial Narrow",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 1rem/1.4 var(--body);-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;background:none}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+svg{display:block;fill:currentColor}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- Preparar la rutina ---------- */
+#setup{max-width:1000px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.notice{background:var(--ink);color:#fff;padding:12px 14px;border-radius:8px;margin-bottom:16px}
+.routine{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+.routine select{flex:1 1 100%;min-width:0;height:56px;padding:0 40px 0 14px;font:700 1.5rem/1 var(--cond);background:var(--panel);border:1px solid var(--line);border-radius:8px;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2314171A' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-weight:600}
+.btn:hover{border-color:var(--ink)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.danger{background:#B3201B;border-color:#B3201B;color:#fff}
+h2{font:700 1.375rem/1.2 var(--cond);margin-bottom:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.cols>*{min-width:0}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.tile{display:flex;align-items:center;gap:8px;min-height:76px;padding:8px 8px 8px 16px;border-radius:8px;background:var(--panel)}
+.tile>label{flex:1;min-width:0;font:700 1.25rem/1.15 var(--cond)}
+.tile small{display:block;font:400 .875rem/1.3 var(--body);margin-top:2px}
+.tile.work{background:var(--work)}
+.tile.rest{background:var(--rest);color:#fff}
+.tile.round{background:var(--round);color:#fff}
+.step{display:flex;align-items:center;flex:none}
+.step button{width:48px;height:52px;border-radius:8px;font:700 1.75rem/1 var(--cond)}
+.step button:hover{background:rgba(127,127,127,.25)}
+.step input{width:78px;height:52px;text-align:center;border:0;border-radius:8px;background:transparent;font:700 1.875rem/1 var(--cond);font-variant-numeric:tabular-nums}
+.step input:focus{background:#fff;color:var(--ink);outline:3px solid var(--ink);outline-offset:-3px}
+.tile.rest :focus-visible,.tile.round :focus-visible{outline-color:#fff}
+.hint{color:var(--mute);font-size:.875rem;margin-top:8px}
+#exList{list-style:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#exList li{background:var(--panel);border-radius:8px;padding:4px}
+.exRow{display:flex;align-items:center}
+.exRow b{flex:none;width:36px;text-align:center;font:700 1.25rem/1 var(--cond);font-variant-numeric:tabular-nums}
+.exRow input{flex:1;min-width:0;height:48px;padding:0 8px;border:0;border-radius:6px;background:transparent;font-size:1.125rem;font-weight:600}
+.exRow input::placeholder{color:var(--mute);font-weight:400}
+.icon{flex:none;width:46px;height:48px;display:grid;place-items:center;border-radius:6px}
+.icon:hover{background:var(--bg)}
+.icon svg{width:22px;height:22px}
+.exMore{display:flex;flex-wrap:wrap;gap:6px;padding:4px 6px 6px 36px}
+#addEx{width:100%;min-height:52px;margin-top:6px;border-style:dashed;border-color:var(--mute);background:transparent}
+.opts{margin-top:28px}
+.opt{display:flex;align-items:center;gap:12px;min-height:52px;font-weight:600}
+.opt span{flex:1}
+.opt small{display:block;font-weight:400;color:var(--mute);font-size:.875rem}
+.opt input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;border-radius:15px;background:#7B858D;position:relative;cursor:pointer}
+.opt input::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .15s}
+.opt input:checked{background:var(--ink)}
+.opt input:checked::after{transform:translateX(22px)}
+.startbar{position:fixed;inset:auto 0 0 0;background:var(--ink);color:#fff;z-index:2}
+.startbar>div{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.startbar p{flex:1;min-width:0;font-size:.875rem;line-height:1.3}
+.startbar strong{display:block;font:700 1.75rem/1.1 var(--cond);font-variant-numeric:tabular-nums}
+#start{min-height:60px;padding:0 28px;border-radius:8px;background:var(--work);color:var(--ink);font:700 1.5rem/1 var(--cond)}
+.startbar :focus-visible{outline-color:#fff}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:4px;width:max-content;max-width:calc(100% - 32px);padding:4px 4px 4px 16px;border-radius:8px;background:var(--ink);color:#fff;box-shadow:0 0 0 2px var(--bg)}
+#toast button{min-height:44px;padding:0 14px;font-weight:700;color:var(--work)}
+@media (min-width:800px){
+  .routine select{flex:1 1 auto}
+  .cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+}
+
+/* ---------- Entreno ---------- */
+#run{position:fixed;inset:0;overflow:hidden;color:#fff;background:var(--low);
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#run.work{--hi:var(--work);--low:var(--work-low);color:var(--ink)}
+#run.rest{--hi:var(--rest);--low:var(--rest-low)}
+#run.round{--hi:var(--round);--low:var(--round-low)}
+#run.prep{--hi:var(--prep);--low:var(--prep-low)}
+#level{position:absolute;inset:0;background:var(--hi);transform-origin:bottom;will-change:transform}
+#run>*:not(#level){position:relative}
+.top{display:grid;gap:10px}
+.meta{display:flex;justify-content:space-between;gap:12px;font:700 clamp(1.25rem,5.4vw,2rem)/1.1 var(--cond);font-variant-numeric:tabular-nums}
+.meta div:last-child{text-align:right}
+.meta small{display:block;font:500 .9375rem/1.3 var(--body)}
+#bells{display:flex;gap:4px;height:30px}
+#bells svg{flex:0 1 30px;min-width:0;height:30px;opacity:.32}
+#bells svg.done{opacity:1}
+#bells svg.now{opacity:1;transform:scale(1.18)}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0;min-width:0}
+#phase{font:700 clamp(1.375rem,6vw,2.75rem)/1.1 var(--cond)}
+#name{font:700 clamp(2.25rem,11vw,6rem)/1.02 var(--cond);max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.06em;flex:none}
+#name.mid1{font-size:clamp(2rem,9vw,4.5rem)}
+#name.mid2{font-size:clamp(1.625rem,7.4vw,3.25rem)}
+#num{font:700 min(68vw,40vh)/.95 var(--cond);font-size:min(68vw,40dvh);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#num.long{font-size:min(41vw,38dvh)}
+#num.xlong{font-size:min(33vw,36dvh)}
+#next{font:600 clamp(1.25rem,5.6vw,2.25rem)/1.2 var(--cond);max-width:100%;overflow-wrap:anywhere}
+.ctl{display:grid;gap:8px;width:100%;max-width:720px;margin:0 auto}
+.ctl .main{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}
+.ctl .sub{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ctl button{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font:700 1.125rem/1.1 var(--cond);background:rgba(0,0,0,.3);color:#fff;min-height:48px}
+#run.work .ctl button{background:rgba(20,23,26,.82)}
+.ctl .main button{min-height:84px;flex-direction:column}
+.ctl .main svg{width:30px;height:30px}
+.ctl .sub svg{width:22px;height:22px}
+.ctl #pause,#run.work .ctl #pause{background:#fff;color:var(--ink);font-size:1.375rem}
+#run.work .ctl #pause{background:var(--ink);color:#fff}
+#run :focus-visible{outline-color:currentColor;outline-offset:3px}
+#warn{font-size:.875rem;text-align:center}
+#run.last5 #num{animation:beat 1s infinite}
+@keyframes beat{0%{transform:scale(1.07)}35%{transform:none}}
+#run.paused #num{opacity:.55}
+@media (orientation:landscape) and (max-height:560px){
+  #run{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:4px 24px}
+  .mid{grid-column:1;grid-row:1/3;}
+  .top{grid-column:2;grid-row:1}
+  .ctl{grid-column:2;grid-row:2;align-self:end}
+  #num,#num.long,#num.xlong{font-size:min(20vw,50dvh)}
+  #name{font-size:min(5vw,3rem)}
+  #name.mid1,#name.mid2{font-size:min(3.4vw,2rem)}
+  #phase,#next{font-size:1.25rem}
+  .ctl .main button{min-height:72px}
+}
+@media (max-height:600px) and (orientation:portrait){
+  #num{font-size:min(56vw,34dvh)} .ctl .main button{min-height:64px}
+}
+
+/* ---------- Final ---------- */
+#end{min-height:100vh;min-height:100dvh;background:var(--work);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:24px}
+#end svg{width:112px;height:112px}
+#end h1{font:700 clamp(2.5rem,12vw,5.5rem)/1 var(--cond)}
+#end p{font-size:1.25rem}
+#end div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+#end .btn{min-height:60px;padding:0 24px;font-size:1.125rem;border-color:var(--ink)}
+
+dialog{margin:auto;border:0;border-radius:12px;padding:22px;width:min(420px,calc(100% - 32px));color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(10,12,14,.65)}
+dialog p{margin-top:4px}
+dialog input{width:100%;height:52px;margin-top:12px;padding:0 12px;border:1px solid var(--mute);border-radius:8px;font-size:1.125rem}
+dialog .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+dialog .row .btn{flex:1;min-height:52px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="kb" viewBox="0 0 24 24"><path d="M8 10 7 4.8C6.7 3 7.8 2 9.4 2h5.2c1.6 0 2.7 1 2.4 2.8L16 10" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 8c4.6 0 7.5 3.2 7.5 7.2 0 2.9-1.3 5.3-3 6.8h-9c-1.7-1.5-3-3.9-3-6.8C4.5 11.2 7.4 8 12 8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 4l12 8-12 8zM17 4h3v16h-3z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 4L8 12l12 8zM4 4h3v16H4z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></symbol>
+  <symbol id="i-on" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-off" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></symbol>
+</svg>
+
+<main id="setup">
+  <h1 class="sr">Intervalos kettlebell</h1>
+  <p class="notice" id="noSave" hidden>Aquí no se pueden guardar los cambios. La app funciona, pero al cerrarla perderás lo que cambies.</p>
+  <div class="routine">
+    <select id="routine" aria-label="Rutina"></select>
+    <button class="btn" id="rNew">Nueva</button>
+    <button class="btn" id="rName">Cambiar nombre</button>
+    <button class="btn" id="rDel">Borrar</button>
+  </div>
+  <div class="cols">
+    <section>
+      <h2>Tiempos</h2>
+      <div class="tiles" id="tiles"></div>
+      <p class="hint">Toca un tiempo para escribirlo. Puedes poner 90 o 1:30.</p>
+    </section>
+    <section>
+      <h2>Ejercicios de cada ronda</h2>
+      <ol id="exList"></ol>
+      <button class="btn" id="addEx">Añadir ejercicio</button>
+      <div class="opts">
+        <h2>Avisos</h2>
+        <label class="opt"><span>Pitidos<small>Cuenta los 5 últimos segundos y avisa del cambio</small></span><input type="checkbox" role="switch" id="oSound"></label>
+        <label class="opt" id="voiceRow"><span>Voz<small id="voiceNote">Dice el ejercicio que toca</small></span><input type="checkbox" role="switch" id="oVoice"></label>
+        <label class="opt" id="vibRow"><span>Vibración</span><input type="checkbox" role="switch" id="oVib"></label>
+        <button class="btn" id="test">Probar el sonido</button>
+      </div>
+    </section>
+  </div>
+  <div class="startbar"><div>
+    <p><strong id="total"></strong><span id="summary"></span></p>
+    <button id="start">Empezar</button>
+  </div></div>
+</main>
+
+<main id="run" class="prep" hidden>
+  <div id="level"></div>
+  <div class="top">
+    <div class="meta">
+      <div><span id="mRound"></span><small id="mEx"></small></div>
+      <div><span id="mTotal"></span><small>para terminar</small></div>
+    </div>
+    <div id="bells" aria-hidden="true"></div>
+  </div>
+  <div class="mid">
+    <div id="phase"></div>
+    <div id="name"></div>
+    <div id="num" role="timer"></div>
+    <div id="next"></div>
+  </div>
+  <div class="ctl">
+    <p id="warn" hidden>Aquí la pantalla puede apagarse sola. Alarga el tiempo de bloqueo en los ajustes del aparato.</p>
+    <div class="main">
+      <button id="prev"><svg><use href="#i-prev"/></svg>Anterior</button>
+      <button id="pause"><svg><use href="#i-pause"/></svg><span>Pausar</span></button>
+      <button id="skip"><svg><use href="#i-next"/></svg>Saltar</button>
+    </div>
+    <div class="sub">
+      <button id="mute"><svg><use href="#i-on"/></svg><span></span></button>
+      <button id="stop"><svg><use href="#i-stop"/></svg>Terminar</button>
+    </div>
+  </div>
+</main>
+
+<main id="end" hidden>
+  <svg aria-hidden="true"><use href="#kb"/></svg>
+  <h1 tabindex="-1">Entreno terminado</h1>
+  <p id="endInfo"></p>
+  <div><button class="btn dark" id="again">Repetir entreno</button><button class="btn" id="back">Volver a la rutina</button></div>
+</main>
+
+<div id="toast" hidden role="status"><span></span><button>Deshacer</button></div>
+<div id="live" class="sr" aria-live="assertive"></div>
+<dialog id="dlg" aria-labelledby="dlgT"><form method="dialog">
+  <h2 id="dlgT"></h2><p id="dlgP"></p>
+  <input id="dlgI" maxlength="40" autocomplete="off" aria-labelledby="dlgT">
+  <div class="row"><button type="button" class="btn" id="dlgNo"></button><button class="btn dark" id="dlgYes"></button></div>
+</form></dialog>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const icon = (el, name) => el.querySelector("use").setAttribute("href", "#" + name);
+const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+const fmt = s => s < 60 ? String(s) : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+const clock = s => {
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0");
+  return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x;
+};
+
+/* ===== Datos guardados ===== */
+const KEY = "intervalos-kettlebell-v1";
+const FIELDS = {
+  work:      {label: "Trabajo", cls: "work", min: 5, max: 3600, step: 5, def: 45, time: 1},
+  rest:      {label: "Descanso", sub: "Entre ejercicios", cls: "rest", min: 0, max: 3600, step: 5, def: 15, time: 1},
+  roundRest: {label: "Descanso largo", sub: "Entre rondas", cls: "round", min: 0, max: 3600, step: 15, def: 120, time: 1},
+  rounds:    {label: "Rondas", cls: "", min: 1, max: 50, step: 1, def: 3},
+  prep:      {label: "Preparación", sub: "Antes de empezar", cls: "", min: 5, max: 300, step: 5, def: 10, time: 1}
+};
+const clampF = (k, v) => {
+  const f = FIELDS[k]; v = Math.round(Number(v));
+  return Number.isFinite(v) ? Math.min(f.max, Math.max(f.min, v)) : f.def;
+};
+function cleanRoutine(r) {
+  r = r && typeof r === "object" ? r : {};
+  const out = {name: String(r.name || "Mi rutina").slice(0, 40)};
+  for (const k in FIELDS) out[k] = clampF(k, r[k] ?? FIELDS[k].def);
+  out.ex = (Array.isArray(r.ex) ? r.ex : ["Bíceps", "Tríceps", "Hombros", "Espalda", "Piernas", "Abdomen"])
+    .slice(0, 60).map(x => String(x ?? "").slice(0, 40));
+  if (!out.ex.length) out.ex = [""];
+  return out;
+}
+let canSave = true;
+function load() {
+  let d = null;
+  try {
+    localStorage.setItem(KEY + "-t", "1"); localStorage.removeItem(KEY + "-t");
+    d = JSON.parse(localStorage.getItem(KEY));
+  } catch (e) { if (!(e instanceof SyntaxError)) canSave = false; }
+  d = d && typeof d === "object" ? d : {};
+  const list = (Array.isArray(d.routines) && d.routines.length ? d.routines : [{}]).map(cleanRoutine);
+  const o = d.opts || {};
+  return {
+    routines: list,
+    active: Number.isInteger(d.active) && list[d.active] ? d.active : 0,
+    opts: {sound: o.sound !== false, voice: o.voice === true, vib: o.vib !== false}
+  };
+}
+const db = load();
+const cur = () => db.routines[db.active];
+function save() {
+  if (canSave) try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { canSave = false; }
+  $("noSave").hidden = canSave;
+}
+
+/* ===== Tramos del entreno ===== */
+function build(r) {
+  const segs = [], n = r.ex.length;
+  const add = (type, dur, round, ex) => { if (dur > 0) segs.push({type, dur: dur * 1000, round, ex}); };
+  add("prep", r.prep, 0, 0);
+  for (let c = 0; c < r.rounds; c++) for (let e = 0; e < n; e++) {
+    add("work", r.work, c, e);
+    if (e < n - 1) add("rest", r.rest, c, e + 1);          // el descanso apunta al ejercicio que viene
+    else if (c < r.rounds - 1) add("round", r.roundRest, c + 1, 0);
+  }
+  return segs;
+}
+const exName = (r, i) => r.ex[i].trim() || "Ejercicio " + (i + 1);
+
+/* ===== Pantalla de preparación ===== */
+const inputs = {};
+for (const k in FIELDS) {
+  const f = FIELDS[k], t = document.createElement("div");
+  t.className = "tile " + f.cls;
+  t.innerHTML = `<label for="f-${k}">${f.label}${f.sub ? `<small>${f.sub}</small>` : ""}</label>
+    <div class="step"><button aria-label="${f.label}: menos">−</button><input id="f-${k}" inputmode="numeric" autocomplete="off" maxlength="6"><button aria-label="${f.label}: más">+</button></div>`;
+  $("tiles").append(t);
+  const inp = inputs[k] = t.querySelector("input"), [less, more] = t.querySelectorAll("button");
+  const set = v => { cur()[k] = clampF(k, v); save(); showTimes(); };
+  less.onclick = () => { inp.blur(); set(cur()[k] - f.step); };
+  more.onclick = () => { inp.blur(); set(cur()[k] + f.step); };
+  const typed = () => {
+    const m = inp.value.trim().match(/^(?:(\d+)\s*[:.,'])?\s*(\d+)$/);
+    if (m && (f.time || !m[1])) set((+m[1] || 0) * 60 + +m[2]); else showTimes();
+  };
+  inp.onfocus = () => { inp.value = cur()[k]; inp.select(); };
+  inp.onkeydown = e => { if (e.key === "Enter") inp.blur(); };
+  inp.oninput = typed; // se guarda según se escribe; al salir se pone bonito
+  inp.onblur = showTimes;
+}
+function showTimes() {
+  const r = cur();
+  for (const k in FIELDS) {
+    if (document.activeElement !== inputs[k]) inputs[k].value = !FIELDS[k].time ? r[k] : r[k] < 60 ? r[k] + " s" : fmt(r[k]);
+    const [less, more] = inputs[k].parentNode.querySelectorAll("button");
+    less.disabled = r[k] <= FIELDS[k].min; more.disabled = r[k] >= FIELDS[k].max;
+  }
+  const secs = build(r).reduce((a, s) => a + (s.type === "prep" ? 0 : s.dur), 0) / 1000;
+  $("total").textContent = clock(secs);
+  $("summary").textContent = plural(r.rounds, "ronda", "rondas") + " de " + plural(r.ex.length, "ejercicio", "ejercicios");
+}
+let openRow = -1;
+function showExercises(focus = -1) {
+  const r = cur(), ol = $("exList");
+  ol.textContent = "";
+  r.ex.forEach((name, i) => {
+    const li = document.createElement("li"), n = i + 1;
+    li.innerHTML = `<div class="exRow"><b>${n}</b><input maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="Nombre del ejercicio" aria-label="Nombre del ejercicio ${n}">
+      <button class="icon" data-a="more" aria-label="Mover o repetir el ejercicio ${n}" aria-expanded="${openRow === i}"><svg><use href="#i-more"/></svg></button>
+      <button class="icon" data-a="del" aria-label="Quitar el ejercicio ${n}"><svg><use href="#i-x"/></svg></button></div>`;
+    if (openRow === i) li.insertAdjacentHTML("beforeend", `<div class="exMore"><button class="btn" data-a="up">Subir</button><button class="btn" data-a="down">Bajar</button><button class="btn" data-a="dup">Repetir</button></div>`);
+    const inp = li.querySelector("input");
+    inp.value = name;
+    inp.oninput = () => { r.ex[i] = inp.value; save(); };
+    inp.onkeydown = e => {
+      if (e.key !== "Enter") return;
+      const next = ol.children[i + 1];
+      if (next) next.querySelector("input").focus(); else inp.blur();
+    };
+    const move = to => { [r.ex[i], r.ex[to]] = [r.ex[to], r.ex[i]]; openRow = to; };
+    const acts = {
+      more() { openRow = openRow === i ? -1 : i; },
+      up() { move(i - 1); }, down() { move(i + 1); },
+      dup() { r.ex.splice(i + 1, 0, r.ex[i]); openRow = -1; },
+      del() {
+        const [gone] = r.ex.splice(i, 1); openRow = -1;
+        toast((gone.trim() || "Ejercicio") + " quitado", () => { r.ex.splice(i, 0, gone); changed(); });
+      }
+    };
+    li.onclick = e => {
+      const b = e.target.closest("[data-a]"); if (!b) return;
+      const a = b.dataset.a; acts[a](); changed();
+      const row = ol.children[openRow >= 0 ? openRow : Math.min(i, r.ex.length - 1)];
+      const to = row.querySelector(`[data-a="${a}"]:not(:disabled)`) || row.querySelector('[data-a="more"]');
+      to.focus({preventScroll: true});
+    };
+    li.querySelector('[data-a="del"]').disabled = r.ex.length === 1;
+    const up = li.querySelector('[data-a="up"]'), down = li.querySelector('[data-a="down"]');
+    if (up) { up.disabled = i === 0; down.disabled = i === r.ex.length - 1; }
+    ol.append(li);
+  });
+  $("addEx").disabled = r.ex.length >= 60;
+  if (focus >= 0) ol.children[focus].querySelector("input").focus();
+}
+function changed(focus) { save(); showExercises(focus); showTimes(); }
+$("addEx").onclick = () => { openRow = -1; hideToast(); cur().ex.push(""); changed(cur().ex.length - 1); };
+
+function showRoutines() {
+  const s = $("routine"); s.textContent = "";
+  db.routines.forEach((r, i) => s.add(new Option(r.name, i)));
+  s.value = db.active;
+  $("rDel").disabled = db.routines.length === 1;
+}
+function showAll() { openRow = -1; showRoutines(); showExercises(); showTimes(); save(); }
+$("routine").onchange = e => { hideToast(); db.active = +e.target.value; showAll(); };
+$("rNew").onclick = async () => {
+  const name = await ask({title: "Rutina nueva", text: "Empieza como copia de la que tienes abierta. Luego la cambias a tu gusto.", input: "", yes: "Crear"});
+  if (!name) return;
+  hideToast();
+  db.routines.push(cleanRoutine({...cur(), name})); db.active = db.routines.length - 1; showAll();
+};
+$("rName").onclick = async () => {
+  const name = await ask({title: "Nombre de la rutina", input: cur().name, yes: "Guardar"});
+  if (name) { cur().name = name; showRoutines(); save(); }
+};
+$("rDel").onclick = async () => {
+  if (!await ask({title: "¿Borrar «" + cur().name + "»?", text: "No se puede recuperar.", yes: "Borrar rutina", danger: true})) return;
+  hideToast();
+  db.routines.splice(db.active, 1); db.active = Math.max(0, db.active - 1); showAll();
+};
+
+let toastT;
+function toast(msg, undo) {
+  const t = $("toast"); t.firstChild.textContent = msg; t.hidden = false;
+  t.lastChild.onclick = () => { hideToast(); undo(); };
+  clearTimeout(toastT); toastT = setTimeout(hideToast, 7000);
+}
+function hideToast() { clearTimeout(toastT); $("toast").hidden = true; }
+
+/* Ventana de pregunta: devuelve el texto, true o null */
+function ask({title, text = "", input, yes, no = "Cancelar", danger}) {
+  const d = $("dlg"), hasInput = input !== undefined;
+  $("dlgT").textContent = title; $("dlgP").textContent = text; $("dlgP").hidden = !text;
+  $("dlgI").hidden = !hasInput; $("dlgI").value = input || "";
+  $("dlgYes").textContent = yes; $("dlgNo").textContent = no;
+  $("dlgYes").className = "btn " + (danger ? "danger" : "dark");
+  d.showModal();
+  if (hasInput) $("dlgI").select(); else $("dlgNo").focus();
+  return new Promise(ok => {
+    const end = v => { d.close(); ok(v); };
+    d.querySelector("form").onsubmit = e => { e.preventDefault(); end(hasInput ? $("dlgI").value.trim() || null : true); };
+    $("dlgNo").onclick = () => end(null);
+    d.oncancel = e => { e.preventDefault(); end(null); };
+    d.onclose = () => { if (!d.open) ok(null); }; // por si el navegador la cierra por su cuenta
+  });
+}
+
+/* ===== Sonido =====
+   Los pitidos se programan por adelantado en el reloj de audio, así suenan
+   en su momento aunque el navegador ralentice la página. */
+let ctx = null, master = null, nodes = new Set(), planned = 0, base = null;
+function unlock() {
+  try {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.connect(ctx.destination);
+      ctx.onstatechange = () => { if (ctx.state === "running") plan(true); };
+    }
+    master.gain.value = db.opts.sound ? 1 : 0;
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
+  } catch (e) { ctx = null; }
+}
+function beep(at, freq, len, vol = .5, type = "square") {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(vol, at + .008);
+  g.gain.setValueAtTime(vol, at + len - .03);
+  g.gain.linearRampToValueAtTime(0, at + len);
+  o.connect(g).connect(master); o.start(at); o.stop(at + len + .01);
+  nodes.add(o); o.onended = () => nodes.delete(o);
+}
+const SOUNDS = {
+  tick:  t => beep(t, 880, .11, .4),
+  work:  t => { beep(t, 1175, .13); beep(t + .17, 1175, .13); beep(t + .34, 1760, .6); },   // sube: a trabajar
+  rest:  t => { beep(t, 784, .2); beep(t + .22, 440, .65); },                                // baja: descansa
+  round: t => { beep(t, 784, .2); beep(t + .22, 587, .2); beep(t + .44, 392, .8); },
+  prep:  t => beep(t, 587, .15, .3),
+  end:   t => [523, 659, 784, 1047].forEach((f, i) => beep(t + i * .18, f, i === 3 ? 1 : .16))
+};
+function silence() { nodes.forEach(o => { try { o.stop(); } catch (e) {} }); nodes.clear(); planned = 0; }
+function plan(restart) {
+  if (restart) silence();
+  if (!S || S.paused || !ctx || ctx.state !== "running") return;
+  const now = Date.now(), t0 = ctx.currentTime;
+  if (!planned) { planned = now - 1; base = {wall: now, audio: t0}; }
+  const until = now + 180000;
+  if (planned > now + 120000) return;
+  const put = (snd, wall) => { if (wall > planned && wall <= until) SOUNDS[snd](Math.max(t0, t0 + (wall - now) / 1000)); };
+  let end = S.start;
+  for (let i = S.i; i < S.segs.length && end <= until; i++) {
+    const s = S.segs[i]; end += s.dur;
+    for (let k = 5; k; k--) if (k * 1000 < s.dur) put("tick", end - k * 1000);
+    put(S.segs[i + 1] ? S.segs[i + 1].type : "end", end);
+  }
+  planned = until;
+}
+function checkDrift() {
+  if (!ctx || S.paused) return;
+  if (ctx.state !== "running") { if (!document.hidden) ctx.resume().catch(() => {}); return; }
+  if (planned && Math.abs((ctx.currentTime - base.audio) - (Date.now() - base.wall) / 1000) > .12) plan(true);
+  else plan();
+}
+
+/* ===== Voz y vibración ===== */
+const hasVoice = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+let voiceT;
+function findVoice() {
+  const v = speechSynthesis.getVoices();
+  const es = v.filter(x => /^es/i.test(x.lang));
+  $("voiceNote").textContent = v.length && !es.length ? "Este aparato no tiene voz en español" : "Dice el ejercicio que toca";
+  return es.find(x => /^es[-_]ES/i.test(x.lang) && x.localService) || es.find(x => x.localService) || es[0];
+}
+function say(text, wait = 900) {
+  hush();
+  if (!hasVoice || !db.opts.voice || !db.opts.sound) return;
+  voiceT = setTimeout(() => {
+    try {
+      const u = new SpeechSynthesisUtterance(text), v = findVoice();
+      u.lang = v ? v.lang : "es-ES"; if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }, wait);
+}
+function hush() { clearTimeout(voiceT); if (hasVoice) try { speechSynthesis.cancel(); } catch (e) {} }
+const canVib = "vibrate" in navigator && matchMedia("(pointer:coarse)").matches;
+function buzz(p) { if (canVib && db.opts.vib) try { navigator.vibrate(p); } catch (e) {} }
+
+/* ===== Pantalla encendida ===== */
+let lock = null;
+async function keepAwake() {
+  if (!("wakeLock" in navigator)) { $("warn").hidden = false; return; }
+  if (lock || document.hidden) return;
+  try {
+    const l = await navigator.wakeLock.request("screen");
+    if (!S) { l.release(); return; }
+    lock = l; $("warn").hidden = true;
+    l.addEventListener("release", () => { if (lock === l) lock = null; });
+  } catch (e) { $("warn").hidden = false; }
+}
+function letSleep() { const l = lock; lock = null; if (l) l.release().catch(() => {}); }
+
+/* ===== Entreno =====
+   S.start es la hora real a la que empezó el tramo: el tiempo sale siempre de restar
+   horas, nunca de contar pasos, así que no se desvía. */
+let S = null, raf = 0, timer = 0;
+const elapsed = () => S.paused ? S.held : Math.max(0, Date.now() - S.start);
+
+function show(id) {
+  for (const m of ["setup", "run", "end"]) $(m).hidden = m !== id;
+  document.querySelector("meta[name=theme-color]").content = id === "end" ? "#FFC800" : id === "run" ? "#434B54" : "#DDE2E6";
+  scrollTo(0, 0);
+}
+function start() {
+  hideToast();
+  if (document.activeElement) document.activeElement.blur();
+  const r = cleanRoutine(cur());
+  S = {r, segs: build(r), i: 0, start: Date.now(), paused: false, held: 0, done: new Set(), last: null};
+  unlock();
+  if (hasVoice && db.opts.voice) try { speechSynthesis.speak(new SpeechSynthesisUtterance("")); } catch (e) {} // iPhone: se desbloquea con el toque
+  $("bells").innerHTML = r.ex.map(() => '<svg><use href="#kb"/></svg>').join("");
+  try { if (!history.state || !history.state.run) history.pushState({run: 1}, ""); } catch (e) {}
+  show("run"); showMute(); showPause(); enter(); plan(true); keepAwake();
+  $("pause").focus({preventScroll: true});
+  clearInterval(timer); timer = setInterval(() => { tick(); if (S) checkDrift(); }, 500);
+  cancelAnimationFrame(raf); frame();
+}
+function frame() { if (!S) return; tick(); raf = requestAnimationFrame(frame); }
+
+function tick() {
+  if (!S) return;
+  if (!S.paused) {
+    if (Date.now() < S.start) S.start = Date.now(); // el reloj del aparato se ha atrasado
+    let moved = false;
+    while (Date.now() - S.start >= S.segs[S.i].dur) {
+      const s = S.segs[S.i];
+      if (s.type === "work") S.done.add(S.i);
+      S.start += s.dur;
+      if (S.i === S.segs.length - 1) return finish();
+      S.i++; moved = true;
+    }
+    if (moved) enter();
+  }
+  draw();
+}
+/* Al entrar en un tramo: textos, color, voz */
+function enter(quiet) {
+  const {r, segs, i} = S, s = segs[i], next = segs[i + 1], nm = exName(r, s.ex);
+  const run = $("run");
+  run.className = s.type + (S.paused ? " paused" : "");
+  $("mRound").textContent = "Ronda " + (s.round + 1) + " de " + r.rounds;
+  $("mEx").textContent = "Ejercicio " + (s.ex + 1) + " de " + r.ex.length;
+  $("phase").textContent = {work: "Trabajo", rest: "Descanso. Ahora viene", round: "Descanso largo. Ahora viene", prep: "Prepárate. Empiezas con"}[s.type];
+  $("name").textContent = nm;
+  $("name").className = nm.length > 22 ? "mid2" : nm.length > 12 ? "mid1" : "";
+  let t = "";
+  if (s.type === "work") {
+    const w = segs.slice(i + 1).find(x => x.type === "work");
+    t = !w ? "Es el último" : "Siguiente: " + exName(r, w.ex) + (w.round !== s.round ? " (ronda " + (w.round + 1) + ")" : "");
+  } else if (s.type === "round") t = "Empieza la ronda " + (s.round + 1);
+  $("next").textContent = t;
+  [...$("bells").children].forEach((b, k) => b.setAttribute("class", k < s.ex ? "done" : k === s.ex && s.type === "work" ? "now" : ""));
+  document.querySelector("meta[name=theme-color]").content = {work: "#FFC800", rest: "#0B5BD6", round: "#0A7A3F", prep: "#434B54"}[s.type];
+  S.last = null;
+  if (!quiet) {
+    const line = {work: nm, rest: "Descanso. Ahora viene " + nm, round: "Descanso largo. Ahora viene la ronda " + (s.round + 1) + ", " + nm, prep: "Prepárate. Empiezas con " + nm}[s.type];
+    $("live").textContent = line; say(line);
+    if (s.type !== "prep") buzz(s.type === "work" ? [200, 80, 400] : [500]);
+  }
+}
+function draw() {
+  const s = S.segs[S.i], left = Math.max(0, s.dur - elapsed());
+  $("level").style.transform = "scaleY(" + (left / s.dur).toFixed(4) + ")";
+  const n = Math.max(1, Math.ceil(left / 1000));
+  if (n === S.last) return;
+  const first = S.last === null; S.last = n;
+  const el = $("num"), txt = fmt(n);
+  el.textContent = txt; el.className = txt.length > 4 ? "xlong" : txt.length > 3 ? "long" : "";
+  $("run").classList.toggle("last5", n <= 5 && !S.paused);
+  let rest = n; for (let k = S.i + 1; k < S.segs.length; k++) rest += S.segs[k].dur / 1000;
+  if (s.type === "prep") rest -= n;
+  $("mTotal").textContent = clock(rest);
+  if (!first && !S.paused && n <= 5) buzz(60);
+}
+function showPause() {
+  icon($("pause"), S.paused ? "i-play" : "i-pause");
+  $("pause").querySelector("span").textContent = S.paused ? "Seguir" : "Pausar";
+  $("run").classList.toggle("paused", S.paused);
+  if (S.paused) $("run").classList.remove("last5");
+}
+function setPause(p) {
+  if (!S || S.paused === p) return;
+  tick(); if (!S) return;
+  if (p) { S.held = elapsed(); S.paused = true; silence(); hush(); }
+  else { S.start = Date.now() - S.held; S.paused = false; unlock(); plan(true); keepAwake(); S.last = null; }
+  showPause(); draw();
+}
+function go(i) {
+  S.i = i; S.held = 0; S.start = Date.now();
+  silence(); unlock(); enter(S.paused); draw();
+  if (!S.paused) { if (ctx && ctx.state === "running") SOUNDS[S.segs[i].type](ctx.currentTime); planAfterGo(); }
+}
+function planAfterGo() { planned = 0; plan(); }
+function skip() {
+  tick(); if (!S) return;
+  if (S.i === S.segs.length - 1) return finish();
+  go(S.i + 1);
+}
+function prev() {
+  tick(); if (!S) return;
+  let i = S.i;
+  if (!(S.segs[i].type === "work" && elapsed() > 3000)) {
+    do i--; while (i >= 0 && S.segs[i].type !== "work");
+    if (i < 0) i = S.segs[S.i].type === "work" ? S.i : 0;
+  }
+  go(i);
+}
+function leave() {
+  cancelAnimationFrame(raf); clearInterval(timer); S = null; letSleep();
+}
+function finish() {
+  const {r, segs, done} = S, total = segs.filter(s => s.type === "work").length;
+  // El sonido final ya está programado; si se llega saltando, suena ahora
+  const skipped = !done.has(segs.length - 1);
+  if (skipped) { silence(); if (ctx && ctx.state === "running") SOUNDS.end(ctx.currentTime); }
+  leave(); planned = 0;
+  $("endInfo").textContent = done.size === total
+    ? plural(r.rounds, "ronda completa", "rondas completas") + " de " + plural(r.ex.length, "ejercicio", "ejercicios")
+    : "Has completado " + done.size + " de " + plural(total, "ejercicio", "ejercicios");
+  show("end"); $("end").querySelector("h1").focus();
+  $("live").textContent = "Entreno terminado"; say("Entreno terminado. Buen trabajo.", 1700); buzz([300, 100, 300, 100, 600]);
+}
+async function quit() {
+  if (!S || $("dlg").open) return;
+  const was = S.paused; setPause(true);
+  const yes = await ask({title: "¿Terminar el entreno?", text: "Lo he dejado en pausa.", yes: "Terminar", no: "Seguir", danger: true});
+  if (!S) return;
+  if (yes) { silence(); hush(); leave(); show("setup"); $("start").focus({preventScroll: true}); }
+  else if (!was) setPause(false);
+}
+function showMute() {
+  icon($("mute"), db.opts.sound ? "i-on" : "i-off");
+  $("mute").querySelector("span").textContent = db.opts.sound ? "Silenciar" : "Activar sonido";
+  if (master) master.gain.value = db.opts.sound ? 1 : 0;
+  $("oSound").checked = db.opts.sound;
+}
+function toggleMute() { db.opts.sound = !db.opts.sound; if (!db.opts.sound) hush(); save(); showMute(); }
+
+$("start").onclick = start; $("again").onclick = () => { silence(); hush(); start(); };
+$("back").onclick = () => { silence(); hush(); show("setup"); };
+$("pause").onclick = () => setPause(!S.paused);
+$("skip").onclick = skip; $("prev").onclick = prev; $("stop").onclick = quit; $("mute").onclick = toggleMute;
+// Tras un clic, el foco vuelve a Pausar: así la barra espaciadora siempre pausa
+document.querySelector(".ctl").addEventListener("click", e => { if (e.detail && S && !$("dlg").open) $("pause").focus({preventScroll: true}); });
+addEventListener("keydown", e => {
+  if (!S || $("dlg").open || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); setPause(!S.paused); }
+  else if (e.key === "ArrowRight") skip();
+  else if (e.key === "ArrowLeft") prev();
+  else if (e.key === "Escape") { e.preventDefault(); quit(); }
+});
+addEventListener("popstate", () => {
+  if (!S) return;
+  try { history.pushState({run: 1}, ""); } catch (e) {}
+  quit(); // botón Atrás del móvil: pregunta antes de salir
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !S) return;
+  tick(); if (!S) return;
+  keepAwake(); checkDrift();
+});
+
+/* ===== Opciones ===== */
+$("oVoice").checked = db.opts.voice; $("oVib").checked = db.opts.vib;
+$("voiceRow").hidden = !hasVoice; $("vibRow").hidden = !canVib;
+if (hasVoice) { findVoice(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", findVoice); }
+$("oSound").onchange = toggleMute;
+$("oVoice").onchange = e => { db.opts.voice = e.target.checked; save(); if (db.opts.voice) say(exName(cur(), 0), 0); else hush(); };
+$("oVib").onchange = e => { db.opts.vib = e.target.checked; save(); buzz(200); };
+$("test").onclick = async () => {
+  if (!db.opts.sound) toggleMute();
+  unlock(); if (!ctx) return;
+  try { await ctx.resume(); } catch (e) { return; }
+  silence();
+  const t = ctx.currentTime + .05;
+  for (let k = 0; k < 3; k++) SOUNDS.tick(t + k);
+  SOUNDS.work(t + 3); buzz(200);
+};
+showMute(); showAll();
+
+/* Solo en la web: icono en el móvil y uso sin internet. Abierta como archivo no hace falta. */
+if (location.protocol === "https:") {
+  const l = document.createElement("link"); l.rel = "manifest"; l.href = "manifest.webmanifest"; document.head.append(l);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
